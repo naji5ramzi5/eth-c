@@ -26,7 +26,6 @@ function FileTreeItem({ item, depth = 0 }: { item: FileItem; depth?: number }) {
   } = useIDEStore()
   const [isRenaming, setIsRenaming] = useState(false)
   const [renameValue, setRenameValue] = useState(item.name)
-  const [showContext, setShowContext] = useState(false)
 
   const isFolder = item.type === 'folder'
   const isActive = item.id === activeFileId && !isFolder
@@ -42,18 +41,13 @@ function FileTreeItem({ item, depth = 0 }: { item: FileItem; depth?: number }) {
   return (
     <div>
       <div
-        className={`
-          flex items-center h-7 cursor-pointer group transition-colors duration-100
-          ${isActive ? 'bg-[#007ACC]/30 text-white' : 'text-[#ABB2BF] hover:bg-white/5'}
-        `}
+        className={`flex items-center h-7 cursor-pointer group transition-colors duration-100 ${
+          isActive ? 'bg-[#007ACC]/30 text-white' : 'text-[#ABB2BF] hover:bg-white/5'
+        }`}
         style={{ paddingLeft }}
         onClick={() => {
           if (isFolder) toggleFolder(item.id)
           else setActiveFile(item.id)
-        }}
-        onContextMenu={(e) => {
-          e.preventDefault()
-          setShowContext(true)
         }}
       >
         {isFolder ? (
@@ -97,90 +91,34 @@ function FileTreeItem({ item, depth = 0 }: { item: FileItem; depth?: number }) {
             {isFolder && (
               <>
                 <button
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    addFile(item.id, 'NewFile.sol', '// New Solidity file\n')
-                  }}
+                  onClick={(e) => { e.stopPropagation(); addFile(item.id, 'NewFile.sol', '// New Solidity file\n') }}
                   className="p-0.5 text-white/50 hover:text-white rounded"
-                  title="New File"
                 >
                   <Plus size={12} />
                 </button>
                 <button
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    addFolder(item.id, 'NewFolder')
-                  }}
+                  onClick={(e) => { e.stopPropagation(); addFolder(item.id, 'NewFolder') }}
                   className="p-0.5 text-white/50 hover:text-white rounded"
-                  title="New Folder"
                 >
                   <FolderPlus size={12} />
                 </button>
               </>
             )}
             <button
-              onClick={(e) => {
-                e.stopPropagation()
-                setIsRenaming(true)
-                setRenameValue(item.name)
-              }}
+              onClick={(e) => { e.stopPropagation(); setIsRenaming(true); setRenameValue(item.name) }}
               className="p-0.5 text-white/50 hover:text-white rounded"
-              title="Rename"
             >
               <Edit3 size={12} />
             </button>
             <button
-              onClick={(e) => {
-                e.stopPropagation()
-                deleteFile(item.id)
-              }}
+              onClick={(e) => { e.stopPropagation(); deleteFile(item.id) }}
               className="p-0.5 text-white/50 hover:text-red-400 rounded"
-              title="Delete"
             >
               <Trash2 size={12} />
             </button>
           </div>
         )}
       </div>
-
-      {showContext && (
-        <div className="fixed inset-0 z-50" onClick={() => setShowContext(false)}>
-          <div
-            className="absolute bg-[#2D2D2D] border border-[#444] rounded shadow-xl py-1 min-w-[140px] z-50"
-            style={{ left: 80, top: 120 }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            {isFolder && (
-              <>
-                <button
-                  onClick={() => { addFile(item.id, 'NewFile.sol', '// New file\n'); setShowContext(false) }}
-                  className="w-full text-left px-3 py-1.5 text-xs text-white/80 hover:bg-[#007ACC] hover:text-white flex items-center gap-2"
-                >
-                  <Plus size={12} /> New File
-                </button>
-                <button
-                  onClick={() => { addFolder(item.id, 'NewFolder'); setShowContext(false) }}
-                  className="w-full text-left px-3 py-1.5 text-xs text-white/80 hover:bg-[#007ACC] hover:text-white flex items-center gap-2"
-                >
-                  <FolderPlus size={12} /> New Folder
-                </button>
-              </>
-            )}
-            <button
-              onClick={() => { setIsRenaming(true); setRenameValue(item.name); setShowContext(false) }}
-              className="w-full text-left px-3 py-1.5 text-xs text-white/80 hover:bg-[#007ACC] hover:text-white flex items-center gap-2"
-            >
-              <Edit3 size={12} /> Rename
-            </button>
-            <button
-              onClick={() => { deleteFile(item.id); setShowContext(false) }}
-              className="w-full text-left px-3 py-1.5 text-xs text-red-400 hover:bg-red-500/20 flex items-center gap-2"
-            >
-              <Trash2 size={12} /> Delete
-            </button>
-          </div>
-        </div>
-      )}
 
       {isFolder && item.isOpen && item.children && (
         <div>
@@ -197,25 +135,24 @@ export default function FileExplorer() {
   const { files, addFile, addFolder } = useIDEStore()
 
   return (
-    <div className="flex flex-col h-full">
-      <div className="px-3 py-2 flex items-center justify-between border-b border-[#444] flex-shrink-0">
-        <h3 className="text-sm font-semibold text-white">File Explorer</h3>
-        <div className="flex items-center gap-1">
-          <button
-            onClick={() => addFile('contracts-folder', 'NewFile.sol', '// New Solidity file\n')}
-            className="px-2 py-1 text-[11px] bg-[#007ACC] text-white rounded hover:bg-[#005A9E] transition-colors"
-          >
-            New File
-          </button>
-          <button
-            onClick={() => addFolder(null, 'NewFolder')}
-            className="px-2 py-1 text-[11px] bg-[#007ACC] text-white rounded hover:bg-[#005A9E] transition-colors"
-          >
-            New Folder
-          </button>
-        </div>
+    <div className="p-2">
+      <div className="flex items-center gap-1.5 mb-2">
+        <button
+          onClick={() => addFile('contracts-folder', 'NewFile.sol', '// New Solidity file\n')}
+          className="flex items-center gap-1 px-2 py-1 text-[11px] bg-[#007ACC] text-white rounded hover:bg-[#005A9E] transition-colors"
+        >
+          <Plus size={11} />
+          <span className="hidden sm:inline">New File</span>
+        </button>
+        <button
+          onClick={() => addFolder(null, 'NewFolder')}
+          className="flex items-center gap-1 px-2 py-1 text-[11px] bg-[#007ACC] text-white rounded hover:bg-[#005A9E] transition-colors"
+        >
+          <FolderPlus size={11} />
+          <span className="hidden sm:inline">New Folder</span>
+        </button>
       </div>
-      <div className="flex-1 overflow-y-auto py-1 custom-scrollbar">
+      <div className="custom-scrollbar max-h-48 overflow-y-auto">
         {files.map((item) => (
           <FileTreeItem key={item.id} item={item} />
         ))}

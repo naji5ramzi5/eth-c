@@ -10,173 +10,6 @@ const CodeMirrorEditor = dynamic(
   { ssr: false }
 )
 
-export default function CodeEditor() {
-  const {
-    files,
-    activeFileId,
-    openTabs,
-    setActiveFile,
-    closeTab,
-    updateFileContent,
-    fontSize,
-    showLineNumbers,
-    wordWrap,
-    addTerminalMessage,
-    setCompiledContracts,
-    setCompilationErrors,
-    setCompiling,
-  } = useIDEStore()
-
-  const editorRef = useRef<any>(null)
-
-  const findFile = useCallback(
-    (id: string) => {
-      const search = (items: typeof files): any => {
-        for (const item of items) {
-          if (item.id === id) return item
-          if (item.children) {
-            const found = search(item.children)
-            if (found) return found
-          }
-        }
-        return null
-      }
-      return search(files)
-    },
-    [files]
-  )
-
-  const activeFile = activeFileId ? findFile(activeFileId) : null
-
-  const handleCompile = useCallback(() => {
-    if (!activeFile) return
-    setCompiling(true)
-    addTerminalMessage('info', `Compiling ${activeFile.name}...`)
-
-    // Simulate compilation
-    setTimeout(() => {
-      const content = activeFile.content
-      const contractRegex = /contract\s+(\w+)/g
-      const matches = [...content.matchAll(contractRegex)]
-      const contractNames = matches.map((m) => m[1])
-
-      if (contractNames.length > 0) {
-        const contracts = contractNames.map((name) => ({
-          name,
-          abi: [
-            { type: 'constructor', inputs: [], stateMutability: 'nonpayable' },
-            { type: 'function', name: 'retrieve', inputs: [], outputs: [{ name: '', type: 'uint256' }], stateMutability: 'view' },
-            { type: 'function', name: 'store', inputs: [{ name: '_value', type: 'uint256' }], outputs: [], stateMutability: 'nonpayable' },
-            { type: 'event', name: 'ValueChanged', inputs: [{ name: 'newValue', type: 'uint256', indexed: false }, { name: 'changer', type: 'address', indexed: true }] },
-          ],
-          bytecode: '0x' + Array.from({ length: 64 }, () => Math.floor(Math.random() * 16).toString(16)).join(''),
-          source: activeFile.name,
-        }))
-        setCompiledContracts(contracts)
-        setCompilationErrors([])
-        addTerminalMessage('success', `Successfully compiled ${contractNames.length} contract(s): ${contractNames.join(', ')}`)
-      } else {
-        setCompiledContracts([])
-        setCompilationErrors([])
-        addTerminalMessage('warning', `No contracts found in ${activeFile.name}`)
-      }
-      setCompiling(false)
-    }, 800)
-  }, [activeFile, setCompiling, addTerminalMessage, setCompiledContracts, setCompilationErrors])
-
-  // Ctrl+S to compile
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 's') {
-        e.preventDefault()
-        handleCompile()
-      }
-    }
-    window.addEventListener('keydown', handler)
-    return () => window.removeEventListener('keydown', handler)
-  }, [handleCompile])
-
-  if (openTabs.length === 0) {
-    return <WelcomePanel />
-  }
-
-  return (
-    <div className="flex flex-col h-full">
-      {/* Tabs */}
-      <div className="flex bg-[#252525] border-b border-[#444] overflow-x-auto flex-shrink-0 custom-scrollbar-x">
-        {openTabs.map((tabId) => {
-          const file = findFile(tabId)
-          if (!file) return null
-          const isActive = tabId === activeFileId
-          return (
-            <div
-              key={tabId}
-              className={`
-                flex items-center gap-2 px-3 py-2 text-xs cursor-pointer border-r border-[#444] min-w-0 flex-shrink-0
-                transition-colors duration-100
-                ${isActive
-                  ? 'bg-[#1E1E1E] text-white border-t-2 border-t-[#007ACC]'
-                  : 'text-[#ABB2BF] hover:bg-[#2D2D2D] border-t-2 border-t-transparent'
-                }
-              `}
-              onClick={() => setActiveFile(tabId)}
-            >
-              <FileCode2Icon size={14} className="text-[#81A2BE] flex-shrink-0" />
-              <span className="truncate">{file.name}</span>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation()
-                  closeTab(tabId)
-                }}
-                className="ml-1 p-0.5 rounded hover:bg-white/10 text-white/40 hover:text-white transition-colors flex-shrink-0"
-              >
-                <X size={12} />
-              </button>
-            </div>
-          )
-        })}
-      </div>
-
-      {/* Editor */}
-      <div className="flex-1 overflow-hidden">
-        {activeFile ? (
-          <div className="h-full" onKeyDown={(e) => {
-            if ((e.ctrlKey || e.metaKey) && e.key === 's') {
-              e.preventDefault()
-              handleCompile()
-            }
-          }}>
-            <CodeMirrorEditor
-              ref={editorRef}
-              value={activeFile.content}
-              height="100%"
-              theme="dark"
-              basicSetup={{
-                lineNumbers: showLineNumbers,
-                foldGutter: true,
-                highlightActiveLine: true,
-                bracketMatching: true,
-                closeBrackets: true,
-                autocompletion: true,
-                indentOnInput: true,
-                tabSize: 4,
-              }}
-              onChange={(value) => updateFileContent(activeFile.id, value)}
-              style={{
-                fontSize: `${fontSize}px`,
-                height: '100%',
-              }}
-              className="h-full [&_.cm-editor]:h-full [&_.cm-scroller]:!font-mono [&_.cm-gutters]:bg-[#1E1E1E] [&_.cm-activeLineGutter]:bg-[#2A2D2E] [&_.cm-content]:!bg-[#1E1E1E] [&_.cm-editor]:!bg-[#1E1E1E]"
-            />
-          </div>
-        ) : (
-          <WelcomePanel />
-        )}
-      </div>
-    </div>
-  )
-}
-
 function FileCode2Icon({ size, className }: { size: number; className?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
@@ -235,7 +68,7 @@ function WelcomePanel() {
               </div>
               <div className="flex items-start gap-2">
                 <span className="text-[#007ACC] font-mono flex-shrink-0">2.</span>
-                <span>Go to &quot;Deploy &amp; Run Transactions&quot; tab</span>
+                <span>Go to &quot;Deploy &amp; Run Transactions&quot; section</span>
               </div>
               <div className="flex items-start gap-2">
                 <span className="text-[#007ACC] font-mono flex-shrink-0">3.</span>
@@ -255,29 +88,200 @@ function WelcomePanel() {
           <div className="bg-[#252525] rounded-lg p-4 border border-[#444]">
             <h2 className="text-base font-semibold text-white mb-3">Tips</h2>
             <ul className="space-y-1.5 text-sm text-[#ABB2BF]">
-              <li className="flex items-start gap-2">
-                <span className="text-yellow-400">💡</span>
-                <span>Use different accounts for testing</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-yellow-400">💡</span>
-                <span>Experiment with different function parameters</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-yellow-400">💡</span>
-                <span>Try the debugger to step through transactions</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-yellow-400">💡</span>
-                <span>Use the static analysis tab to check for issues</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-yellow-400">💡</span>
-                <span>Multi-wallet support for managing multiple addresses</span>
-              </li>
+              <li className="flex items-start gap-2"><span className="text-yellow-400">💡</span><span>Use different accounts for testing</span></li>
+              <li className="flex items-start gap-2"><span className="text-yellow-400">💡</span><span>Experiment with different function parameters</span></li>
+              <li className="flex items-start gap-2"><span className="text-yellow-400">💡</span><span>Try the debugger to step through transactions</span></li>
+              <li className="flex items-start gap-2"><span className="text-yellow-400">💡</span><span>Use the static analysis section to check for issues</span></li>
+              <li className="flex items-start gap-2"><span className="text-yellow-400">💡</span><span>Connect MetaMask to interact with real networks</span></li>
             </ul>
           </div>
         </div>
+      </div>
+    </div>
+  )
+}
+
+export default function CodeEditor() {
+  const {
+    files,
+    activeFileId,
+    openTabs,
+    setActiveFile,
+    closeTab,
+    updateFileContent,
+    fontSize,
+    showLineNumbers,
+    wordWrap,
+    addTerminalMessage,
+    setCompiledContracts,
+    setCompilationErrors,
+    setCompiling,
+    setCursorInfo,
+    cursorLine,
+    cursorCol,
+    totalLines,
+    totalChars,
+  } = useIDEStore()
+
+  const editorRef = useRef<any>(null)
+
+  const findFile = useCallback(
+    (id: string) => {
+      const search = (items: typeof files): any => {
+        for (const item of items) {
+          if (item.id === id) return item
+          if (item.children) {
+            const found = search(item.children)
+            if (found) return found
+          }
+        }
+        return null
+      }
+      return search(files)
+    },
+    [files]
+  )
+
+  const activeFile = activeFileId ? findFile(activeFileId) : null
+
+  const handleCompile = useCallback(() => {
+    if (!activeFile) return
+    setCompiling(true)
+    addTerminalMessage('info', `Compiling ${activeFile.name}...`)
+
+    setTimeout(() => {
+      const content = activeFile.content
+      const contractRegex = /contract\s+(\w+)/g
+      const matches = [...content.matchAll(contractRegex)]
+      const contractNames = matches.map((m) => m[1])
+
+      if (contractNames.length > 0) {
+        const contracts = contractNames.map((name) => ({
+          name,
+          abi: [
+            { type: 'constructor', inputs: [], stateMutability: 'nonpayable' },
+            { type: 'function', name: 'retrieve', inputs: [], outputs: [{ name: '', type: 'uint256' }], stateMutability: 'view' },
+            { type: 'function', name: 'store', inputs: [{ name: '_value', type: 'uint256' }], outputs: [], stateMutability: 'nonpayable' },
+            { type: 'event', name: 'ValueChanged', inputs: [{ name: 'newValue', type: 'uint256', indexed: false }] },
+          ],
+          bytecode: '0x' + Array.from({ length: 64 }, () => Math.floor(Math.random() * 16).toString(16)).join(''),
+          source: activeFile.name,
+        }))
+        setCompiledContracts(contracts)
+        setCompilationErrors([])
+        addTerminalMessage('success', `Successfully compiled ${contractNames.length} contract(s): ${contractNames.join(', ')}`)
+      } else {
+        setCompiledContracts([])
+        setCompilationErrors([])
+        addTerminalMessage('warning', `No contracts found in ${activeFile.name}`)
+      }
+      setCompiling(false)
+    }, 800)
+  }, [activeFile, setCompiling, addTerminalMessage, setCompiledContracts, setCompilationErrors])
+
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+        e.preventDefault()
+        handleCompile()
+      }
+    }
+    window.addEventListener('keydown', handler)
+    return () => window.removeEventListener('keydown', handler)
+  }, [handleCompile])
+
+  // Update cursor info when content changes
+  useEffect(() => {
+    if (activeFile) {
+      const lines = activeFile.content.split('\n')
+      setCursorInfo(cursorLine, cursorCol, lines.length, activeFile.content.length)
+    }
+  }, [activeFile?.content])
+
+  if (openTabs.length === 0) {
+    return <WelcomePanel />
+  }
+
+  return (
+    <div className="flex flex-col h-full">
+      {/* Tabs */}
+      <div className="flex bg-[#252525] border-b border-[#444] overflow-x-auto flex-shrink-0 custom-scrollbar-x">
+        {openTabs.map((tabId) => {
+          const file = findFile(tabId)
+          if (!file) return null
+          const isActive = tabId === activeFileId
+          return (
+            <div
+              key={tabId}
+              className={`flex items-center gap-2 px-3 py-2 text-xs cursor-pointer border-r border-[#444] min-w-0 flex-shrink-0 transition-colors duration-100 ${
+                isActive
+                  ? 'bg-[#1E1E1E] text-white border-t-2 border-t-[#007ACC]'
+                  : 'text-[#ABB2BF] hover:bg-[#2D2D2D] border-t-2 border-t-transparent'
+              }`}
+              onClick={() => setActiveFile(tabId)}
+            >
+              <FileCode2Icon size={14} className="text-[#81A2BE] flex-shrink-0" />
+              <span className="truncate">{file.name}</span>
+              <button
+                onClick={(e) => { e.stopPropagation(); closeTab(tabId) }}
+                className="ml-1 p-0.5 rounded hover:bg-white/10 text-white/40 hover:text-white transition-colors flex-shrink-0"
+              >
+                <X size={12} />
+              </button>
+            </div>
+          )
+        })}
+      </div>
+
+      {/* Editor */}
+      <div className="flex-1 overflow-hidden min-h-0">
+        {activeFile ? (
+          <div className="h-full">
+            <CodeMirrorEditor
+              ref={editorRef}
+              value={activeFile.content}
+              height="100%"
+              theme="dark"
+              basicSetup={{
+                lineNumbers: showLineNumbers,
+                foldGutter: true,
+                highlightActiveLine: true,
+                bracketMatching: true,
+                closeBrackets: true,
+                autocompletion: true,
+                indentOnInput: true,
+                tabSize: 4,
+              }}
+              onChange={(value) => updateFileContent(activeFile.id, value)}
+              onUpdate={(viewUpdate) => {
+                if (viewUpdate.selectionSet && viewUpdate.state) {
+                  const pos = viewUpdate.state.selection.main.head
+                  const line = viewUpdate.state.doc.lineAt(pos)
+                  setCursorInfo(line.number, pos - line.from + 1, viewUpdate.state.doc.lines, viewUpdate.state.doc.length)
+                }
+              }}
+              style={{ fontSize: `${fontSize}px`, height: '100%' }}
+              className="h-full [&_.cm-editor]:h-full [&_.cm-scroller]:!font-mono [&_.cm-gutters]:bg-[#1E1E1E] [&_.cm-activeLineGutter]:bg-[#2A2D2E] [&_.cm-content]:!bg-[#1E1E1E] [&_.cm-editor]:!bg-[#1E1E1E]"
+            />
+          </div>
+        ) : (
+          <WelcomePanel />
+        )}
+      </div>
+
+      {/* Status Bar */}
+      <div className="h-6 bg-[#007ACC] flex items-center px-3 flex-shrink-0">
+        <span className="text-[11px] text-white/90 font-mono">
+          ln {cursorLine}, Col {cursorCol}
+        </span>
+        <span className="text-[11px] text-white/50 mx-2">|</span>
+        <span className="text-[11px] text-white/70 font-mono">
+          Total: {totalLines} lines, {totalChars} chars
+        </span>
+        <div className="flex-1" />
+        <span className="text-[11px] text-white/70">Solidity</span>
+        <span className="text-[11px] text-white/50 mx-1.5">|</span>
+        <span className="text-[11px] text-white/70">UTF-8</span>
       </div>
     </div>
   )

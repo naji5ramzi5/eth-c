@@ -38,8 +38,7 @@ export interface FunctionItem {
   outputs: { name: string; type: string }[]
 }
 
-export type RightPanelTab = 'compiler' | 'deploy' | 'debugger' | 'analysis' | 'settings'
-export type LeftPanel = 'files' | 'search' | 'debugger' | 'wallets' | 'settings'
+export type SidebarSection = 'files' | 'search' | 'compiler' | 'deploy' | 'debugger' | 'analysis' | 'settings'
 
 interface IDEState {
   // Files
@@ -47,12 +46,16 @@ interface IDEState {
   activeFileId: string | null
   openTabs: string[]
 
-  // Panels
-  activeRightPanel: RightPanelTab
-  activeLeftPanel: LeftPanel
+  // Sidebar
+  expandedSections: SidebarSection[]
   showLeftPanel: boolean
-  showRightPanel: boolean
   showTerminal: boolean
+
+  // MetaMask
+  metamaskConnected: boolean
+  metamaskAddress: string | null
+  metamaskBalance: string
+  metamaskChainId: number | null
 
   // Compiler
   compilerVersion: string
@@ -83,9 +86,16 @@ interface IDEState {
   colorTheme: string
 
   // Mobile
-  mobileActiveView: 'editor' | 'panel' | 'files'
+  mobileActiveView: 'editor' | 'sidebar' | 'terminal'
+
+  // Editor cursor
+  cursorLine: number
+  cursorCol: number
+  totalLines: number
+  totalChars: number
 
   // Actions
+  toggleSection: (section: SidebarSection) => void
   setActiveFile: (id: string | null) => void
   addFile: (parentId: string | null, name: string, content?: string) => void
   addFolder: (parentId: string | null, name: string) => void
@@ -95,11 +105,11 @@ interface IDEState {
   closeTab: (id: string) => void
   renameFile: (id: string, newName: string) => void
 
-  setActiveRightPanel: (panel: RightPanelTab) => void
-  setActiveLeftPanel: (panel: LeftPanel) => void
   toggleLeftPanel: () => void
-  toggleRightPanel: () => void
   toggleTerminal: () => void
+
+  setMetaMaskConnected: (connected: boolean, address?: string, balance?: string, chainId?: number) => void
+  disconnectMetaMask: () => void
 
   setCompilerVersion: (version: string) => void
   setAutoCompile: (val: boolean) => void
@@ -124,7 +134,8 @@ interface IDEState {
   setAutoCompletion: (val: boolean) => void
   setColorTheme: (theme: string) => void
 
-  setMobileActiveView: (view: 'editor' | 'panel' | 'files') => void
+  setMobileActiveView: (view: 'editor' | 'sidebar' | 'terminal') => void
+  setCursorInfo: (line: number, col: number, totalLines: number, totalChars: number) => void
 }
 
 const defaultSolidityCode = `/**
@@ -295,11 +306,15 @@ export const useIDEStore = create<IDEState>((set, get) => ({
   files: defaultFiles,
   activeFileId: 'readme-file',
   openTabs: ['readme-file'],
-  activeRightPanel: 'compiler',
-  activeLeftPanel: 'files',
+  expandedSections: ['files', 'compiler'],
   showLeftPanel: true,
-  showRightPanel: true,
   showTerminal: true,
+
+  metamaskConnected: false,
+  metamaskAddress: null,
+  metamaskBalance: '0',
+  metamaskChainId: null,
+
   compilerVersion: '0.8.21+commit.d9974bed',
   compilerLanguage: 'Solidity',
   autoCompile: false,
@@ -323,7 +338,7 @@ export const useIDEStore = create<IDEState>((set, get) => ({
     {
       id: 'init-2',
       type: 'success',
-      message: 'Welcome to Code Compiler! Press Ctrl+S to compile your contracts.',
+      message: 'Welcome to CODE COMPILER! Press Ctrl+S to compile your contracts.',
       timestamp: new Date(),
     },
   ],
@@ -334,6 +349,19 @@ export const useIDEStore = create<IDEState>((set, get) => ({
   autoCompletion: true,
   colorTheme: 'Dark Theme',
   mobileActiveView: 'editor',
+  cursorLine: 1,
+  cursorCol: 1,
+  totalLines: 44,
+  totalChars: 1397,
+
+  toggleSection: (section) => {
+    const { expandedSections } = get()
+    set({
+      expandedSections: expandedSections.includes(section)
+        ? expandedSections.filter((s) => s !== section)
+        : [...expandedSections, section],
+    })
+  },
 
   setActiveFile: (id) => {
     const { openTabs } = get()
@@ -441,11 +469,18 @@ export const useIDEStore = create<IDEState>((set, get) => ({
     set({ files: renameInTree(get().files) })
   },
 
-  setActiveRightPanel: (panel) => set({ activeRightPanel: panel, showRightPanel: true }),
-  setActiveLeftPanel: (panel) => set({ activeLeftPanel: panel, showLeftPanel: true }),
   toggleLeftPanel: () => set({ showLeftPanel: !get().showLeftPanel }),
-  toggleRightPanel: () => set({ showRightPanel: !get().showRightPanel }),
   toggleTerminal: () => set({ showTerminal: !get().showTerminal }),
+
+  setMetaMaskConnected: (connected, address, balance, chainId) =>
+    set({
+      metamaskConnected: connected,
+      metamaskAddress: address || null,
+      metamaskBalance: balance || '0',
+      metamaskChainId: chainId || null,
+    }),
+  disconnectMetaMask: () =>
+    set({ metamaskConnected: false, metamaskAddress: null, metamaskBalance: '0', metamaskChainId: null }),
 
   setCompilerVersion: (version) => set({ compilerVersion: version }),
   setAutoCompile: (val) => set({ autoCompile: val }),
@@ -478,4 +513,6 @@ export const useIDEStore = create<IDEState>((set, get) => ({
   setColorTheme: (theme) => set({ colorTheme: theme }),
 
   setMobileActiveView: (view) => set({ mobileActiveView: view }),
+  setCursorInfo: (line, col, totalLines, totalChars) =>
+    set({ cursorLine: line, cursorCol: col, totalLines, totalChars }),
 }))

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import { useIDEStore } from '@/store/ide-store'
-import { Trash2, ChevronDown } from 'lucide-react'
+import { Trash2, Terminal } from 'lucide-react'
 
 export default function TerminalPanel() {
   const { terminalMessages, clearTerminal, terminalFontSize, showTerminal } = useIDEStore()
@@ -17,10 +17,10 @@ export default function TerminalPanel() {
   if (!showTerminal) return null
 
   const typeStyles = {
-    info: 'text-[#ABB2BF]',
-    success: 'text-green-400',
-    error: 'text-red-400',
-    warning: 'text-yellow-400',
+    info: 'text-[#5C9FFF]',
+    success: 'text-[#4CAF50]',
+    error: 'text-[#EF5350]',
+    warning: 'text-[#FFC107]',
   }
 
   const typeIcons = {
@@ -30,20 +30,25 @@ export default function TerminalPanel() {
     warning: '⚠',
   }
 
+  const formatTime = (date: Date) => {
+    return date.toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' })
+  }
+
   return (
-    <div className="bg-[#1E1E1E] border-t border-[#444] flex flex-col flex-shrink-0" style={{ height: '180px' }}>
+    <div className="bg-[#0D2C1A] border-t border-[#1B5E20] flex flex-col flex-shrink-0" style={{ height: '180px' }}>
       {/* Header */}
-      <div className="flex items-center justify-between px-3 py-1.5 border-b border-[#444] flex-shrink-0">
-        <h3 className="text-xs font-semibold text-white">Terminal</h3>
-        <div className="flex items-center gap-1">
-          <button
-            onClick={clearTerminal}
-            className="p-1 text-white/40 hover:text-white rounded hover:bg-white/10 transition-colors"
-            title="Clear terminal"
-          >
-            <Trash2 size={13} />
-          </button>
+      <div className="flex items-center justify-between px-3 py-1.5 border-b border-[#1B5E20]/60 flex-shrink-0">
+        <div className="flex items-center gap-2">
+          <Terminal size={13} className="text-[#4CAF50]" />
+          <h3 className="text-xs font-semibold text-[#4CAF50]">Terminal</h3>
         </div>
+        <button
+          onClick={clearTerminal}
+          className="p-1 text-[#4CAF50]/50 hover:text-[#4CAF50] rounded hover:bg-[#1B5E20]/40 transition-colors"
+          title="Clear terminal"
+        >
+          <Trash2 size={13} />
+        </button>
       </div>
 
       {/* Messages */}
@@ -53,9 +58,14 @@ export default function TerminalPanel() {
         style={{ fontSize: `${terminalFontSize}px` }}
       >
         {terminalMessages.map((msg) => (
-          <div key={msg.id} className={`flex items-start gap-2 py-0.5 ${typeStyles[msg.type]}`}>
-            <span className="flex-shrink-0 mt-0.5 text-[10px]">{typeIcons[msg.type]}</span>
-            <span className="font-mono break-all">{msg.message}</span>
+          <div key={msg.id} className="flex items-start gap-2 py-0.5">
+            <span className="text-[#4CAF50]/60 text-[10px] mt-0.5 font-mono flex-shrink-0 w-16">
+              {formatTime(msg.timestamp)}
+            </span>
+            <span className={`flex-shrink-0 mt-0.5 text-[11px] ${typeStyles[msg.type]}`}>
+              {typeIcons[msg.type]}
+            </span>
+            <span className={`font-mono break-all ${typeStyles[msg.type]}`}>{msg.message}</span>
           </div>
         ))}
       </div>
