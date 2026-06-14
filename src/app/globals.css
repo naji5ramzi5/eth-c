@@ -1,0 +1,197 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  --radius: 0.625rem;
+  --background: #1E1E1E;
+  --foreground: #FFFFFF;
+  --card: #2D2D2D;
+  --card-foreground: #FFFFFF;
+  --popover: #2D2D2D;
+  --popover-foreground: #FFFFFF;
+  --primary: #007ACC;
+  --primary-foreground: #FFFFFF;
+  --secondary: #3C3C3C;
+  --secondary-foreground: #FFFFFF;
+  --muted: #3C3C3C;
+  --muted-foreground: #ABB2BF;
+  --accent: #3C3C3C;
+  --accent-foreground: #FFFFFF;
+  --destructive: #A85400;
+  --border: #444444;
+  --input: #3C3C3C;
+  --ring: #007ACC;
+  --chart-1: #007ACC;
+  --chart-2: #2AA198;
+  --chart-3: #B58900;
+  --chart-4: #A85400;
+  --chart-5: #CB4B16;
+  --sidebar: #252525;
+  --sidebar-foreground: #FFFFFF;
+  --sidebar-primary: #007ACC;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #3C3C3C;
+  --sidebar-accent-foreground: #FFFFFF;
+  --sidebar-border: #444444;
+  --sidebar-ring: #007ACC;
+}
+
+/* Custom scrollbar */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 8px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #444;
+  border-radius: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+
+.custom-scrollbar-x::-webkit-scrollbar {
+  height: 6px;
+}
+.custom-scrollbar-x::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar-x::-webkit-scrollbar-thumb {
+  background: #444;
+  border-radius: 3px;
+}
+
+/* Global scrollbar for non-custom elements */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #444 transparent;
+}
+
+/* Remove outline for code editor focus */
+.cm-editor:focus-within {
+  outline: none !important;
+}
+
+/* CodeMirror overrides */
+.cm-editor {
+  background: #1E1E1E !important;
+}
+.cm-editor .cm-gutters {
+  background: #1E1E1E !important;
+  border-right: 1px solid #333 !important;
+}
+.cm-editor .cm-activeLineGutter {
+  background: #2A2D2E !important;
+}
+.cm-editor .cm-activeLine {
+  background: #2A2D2E !important;
+}
+.cm-editor .cm-selectionBackground {
+  background: #264F78 !important;
+}
+.cm-editor .cm-cursor {
+  border-left-color: #AEAFAD !important;
+  border-left-width: 2px !important;
+}
+
+/* Select styling for dark theme */
+select option {
+  background: #3C3C3C;
+  color: #FFFFFF;
+}
+
+/* Range input */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  background: #3C3C3C;
+  border-radius: 2px;
+  outline: none;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #007ACC;
+  cursor: pointer;
+}
+input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #007ACC;
+  cursor: pointer;
+  border: none;
+}
+
+/* Checkbox accent */
+input[type="checkbox"] {
+  accent-color: #007ACC;
+}
+
+/* Prevent body scroll */
+html, body {
+  overflow: hidden;
+  height: 100%;
+}
+
+/* Animation for terminal messages */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
