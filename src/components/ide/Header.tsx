@@ -99,7 +99,14 @@ export default function Header() {
         {metamaskConnected ? (
           <div className="flex items-center gap-2">
             <div className="hidden sm:flex items-center gap-1.5 bg-[#2E7D32]/20 border border-[#2E7D32]/40 rounded px-2.5 py-1">
-              <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
+              <svg viewBox="0 0 40 40" className="w-3.5 h-3.5 flex-shrink-0" fill="none">
+                <path d="M36.8 3.2L22.4 13.6l2.8-6.4L36.8 3.2z" fill="#4CAF50"/>
+                <path d="M3.2 3.2l14.3 10.4-2.6-6.4L3.2 3.2z" fill="#4CAF50"/>
+                <path d="M31.2 27.6l-3.6 5.6 7.6 2.1 2.2-7.5-6.2-.2zM2.6 27.8l2.2 7.5 7.6-2.1-3.6-5.6-6.2.2z" fill="#4CAF50"/>
+                <path d="M12 17.6l-2.2 3.2 7.5.4-.2-8L12 17.6zM28 17.6l-5.2-3.6-.2 8 7.5-.4L28 17.6z" fill="#4CAF50"/>
+                <path d="M23.4 25.6l-.8 4 1.2.8 2.6-1.2-.2-2.6-2.8-1zM12.8 24.4l-2.8 1-.2 2.6 2.6 1.2 1.2-.8-.8-4z" fill="#4CAF50"/>
+                <path d="M23.6 31l-1-1.2-1.6.8 2.6.4zM17.6 29.8l-1.6-.8-1 1.2 2.6-.4z" fill="#4CAF50"/>
+              </svg>
               <span className="text-[11px] text-green-400 font-medium">
                 {metamaskAddress ? `${metamaskAddress.slice(0, 6)}...${metamaskAddress.slice(-4)}` : 'Connected'}
               </span>
@@ -119,12 +126,23 @@ export default function Header() {
             onClick={connectMetaMask}
             className="flex items-center gap-1.5 px-3 py-1.5 bg-[#F6851B] text-white text-xs font-medium rounded hover:bg-[#E2761B] transition-colors"
           >
-            <svg viewBox="0 0 27 33" className="w-4 h-4" fill="white">
-              <path d="M25.166 1.2l-10.5 7.6 1.96-4.6zM3.4 1.2l8.52 12.52L1.5 13.5zM21.8 23.8l-2.84-4.4 8.64-2.5-2.42 3.6-3.38 3.3zM13.4 14.3l1.16 3.5-6.56 1.92 5.4-5.42zM20.16 6.36l-2.84 6.64-4.12-1.36 7-5.28zM8.32 24.56L6.08 30l-4.52-1.24 3.44-3.2 3.32-1zM23.5 16.1l-9.08 2.62-1.26-3.78L23.5 16.1zM6.96 18.1l-4.36 1.26L1.5 16.1l5.46 2zM7.28 17.56l5.68-1.66-2.32 6.86-3.36-5.2z" opacity=".6"/>
-              <path d="M1.5 1.2l10.42 15.52-9.62-3.22L1.5 1.2zM23.5 1.2l-1.04 11.9-9.8 3.62L23.5 1.2zM13.5 22.76L15.72 30l-4.94-2.76 2.72-4.48zM6.08 30l1.16-3.56 3.24.92L6.08 30z" opacity=".8"/>
-              <path d="M6.08 30l4.88-1.76 2.54 1.76L6.08 30zM23.5 1.2L14.66 16.72 13.4 14.3 23.5 1.2zM1.5 1.2l2.4 12.5.36.12L13.4 14.3 1.5 1.2z"/>
+            <svg viewBox="0 0 40 40" className="w-5 h-5 flex-shrink-0" fill="none">
+              <path d="M36.8 3.2L22.4 13.6l2.8-6.4L36.8 3.2z" fill="#E2761B" stroke="#E2761B" strokeWidth=".1"/>
+              <path d="M3.2 3.2l14.3 10.4-2.6-6.4L3.2 3.2z" fill="#E4761B" stroke="#E4761B" strokeWidth=".1"/>
+              <path d="M31.2 27.6l-3.6 5.6 7.6 2.1 2.2-7.5-6.2-.2zM2.6 27.8l2.2 7.5 7.6-2.1-3.6-5.6-6.2.2z" fill="#E4761B" stroke="#E4761B" strokeWidth=".1"/>
+              <path d="M12 17.6l-2.2 3.2 7.5.4-.2-8L12 17.6zM28 17.6l-5.2-3.6-.2 8 7.5-.4L28 17.6z" fill="#E4761B" stroke="#E4761B" strokeWidth=".1"/>
+              <path d="M12.4 33.2l4.6-2.2-4-3.2-.6 5.4zM23 31l4.6 2.2-.6-5.4-4 3.2z" fill="#E4761B" stroke="#E4761B" strokeWidth=".1"/>
+              <path d="M27.6 33.2l-4.6-2.2.4 3 .1 1.4 4.1-2.2zM12.4 33.2l4.1 2.2.1-1.4.4-3-4.6 2.2z" fill="#D7C1B3" stroke="#D7C1B3" strokeWidth=".1"/>
+              <path d="M16.6 25.6l-3.8-1.2 2.6-1.2 1.2 2.4zM23.4 25.6l1.2-2.4 2.6 1.2-3.8 1.2z" fill="#233447" stroke="#233447" strokeWidth=".1"/>
+              <path d="M12.4 33.2l.6-5.6-4.2.2 3.6 5.4zM27 27.6l.6 5.6 3.6-5.4-4.2-.2zM31.2 20.8l-7.5.4.6 4.4 1.2-2.4 2.6 1.2 3.1-3.6zM12.8 24.4l2.6-1.2 1.2 2.4.6-4.4-7.5-.4 3.1 3.6z" fill="#CD6116" stroke="#CD6116" strokeWidth=".1"/>
+              <path d="M9.6 20.8l3.2 6.2-.2-2.6-3-3.6zM28 24.4l-.2 2.6 3.2-6.2-3 3.6zM17.2 21.2l-.6 4.4.8 4 .2-5.2-.4-3.2zM22.8 21.2l-.4 3.2.2 5.2.8-4 .6-4.4z" fill="#E4751F" stroke="#E4751F" strokeWidth=".1"/>
+              <path d="M23.4 25.6l-.8 4 1.2.8 2.6-1.2-.2-2.6-2.8-1zM12.8 24.4l-2.8 1-.2 2.6 2.6 1.2 1.2-.8-.8-4z" fill="#F6851B" stroke="#F6851B" strokeWidth=".1"/>
+              <path d="M23.6 31l-.4-3-4 3 1.6.8 2.8-.8zM12.4 31l2.8.8 1.6-.8-4-3-.4 3z" fill="#C0AD9E" stroke="#C0AD9E" strokeWidth=".1"/>
+              <path d="M27.6 33.2l-.6-5.6-.4 2.8 1 .4zM13.4 30.4l-.4-2.8-.6 5.6 1-.4zM23.2 29l-1.2.8.8 2 2.6-1.6-2.2-1.2zM17.6 29l-2.2 1.2 2.6 1.6.8-2-1.2-.8z" fill="#161616" stroke="#161616" strokeWidth=".1"/>
+              <path d="M23.6 31l-1-1.2-1.6.8 2.6.4zM17.6 29.8l-1.6-.8-1 1.2 2.6-.4z" fill="#763D16" stroke="#763D16" strokeWidth=".1"/>
             </svg>
-            Connect MetaMask
+            <span className="text-white font-medium">Connect</span>
+            <span className="text-white/80">MetaMask</span>
           </button>
         )}
       </div>

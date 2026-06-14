@@ -5,8 +5,18 @@ import { useIDEStore } from '@/store/ide-store'
 import { Trash2, Terminal } from 'lucide-react'
 
 export default function TerminalPanel() {
-  const { terminalMessages, clearTerminal, terminalFontSize, showTerminal } = useIDEStore()
+  const { terminalMessages, clearTerminal, terminalFontSize, showTerminal, addTerminalMessage } = useIDEStore()
   const scrollRef = useRef<HTMLDivElement>(null)
+  const initialized = useRef(false)
+
+  // Initialize terminal messages client-side only (avoids hydration mismatch)
+  useEffect(() => {
+    if (!initialized.current) {
+      initialized.current = true
+      addTerminalMessage('info', 'Terminal initialized')
+      addTerminalMessage('success', 'Welcome to CODE COMPILER! Press Ctrl+S to compile your contracts.')
+    }
+  }, [])
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -36,7 +46,6 @@ export default function TerminalPanel() {
 
   return (
     <div className="bg-[#0D2C1A] border-t border-[#1B5E20] flex flex-col flex-shrink-0" style={{ height: '180px' }}>
-      {/* Header */}
       <div className="flex items-center justify-between px-3 py-1.5 border-b border-[#1B5E20]/60 flex-shrink-0">
         <div className="flex items-center gap-2">
           <Terminal size={13} className="text-[#4CAF50]" />
@@ -51,7 +60,6 @@ export default function TerminalPanel() {
         </button>
       </div>
 
-      {/* Messages */}
       <div
         ref={scrollRef}
         className="flex-1 overflow-y-auto p-2 custom-scrollbar"

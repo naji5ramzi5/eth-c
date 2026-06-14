@@ -328,20 +328,7 @@ export const useIDEStore = create<IDEState>((set, get) => ({
   gasLimit: '3000000',
   value: '0',
   deployedContracts: [],
-  terminalMessages: [
-    {
-      id: 'init-1',
-      type: 'info',
-      message: 'Terminal initialized',
-      timestamp: new Date(),
-    },
-    {
-      id: 'init-2',
-      type: 'success',
-      message: 'Welcome to CODE COMPILER! Press Ctrl+S to compile your contracts.',
-      timestamp: new Date(),
-    },
-  ],
+  terminalMessages: [],
   fontSize: 14,
   terminalFontSize: 13,
   showLineNumbers: true,
@@ -496,13 +483,15 @@ export const useIDEStore = create<IDEState>((set, get) => ({
   addDeployedContract: (contract) =>
     set({ deployedContracts: [...get().deployedContracts, contract] }),
 
-  addTerminalMessage: (type, message) =>
+  addTerminalMessage: (type, message) => {
+    const count = get().terminalMessages.length
     set({
       terminalMessages: [
         ...get().terminalMessages,
-        { id: `msg-${Date.now()}`, type, message, timestamp: new Date() },
+        { id: `msg-${count}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, type, message, timestamp: new Date() },
       ],
-    }),
+    })
+  },
   clearTerminal: () => set({ terminalMessages: [] }),
 
   setFontSize: (size) => set({ fontSize: size }),
