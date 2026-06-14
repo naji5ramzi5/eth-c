@@ -10,10 +10,10 @@ import {
   BarChart3,
   Settings,
 } from 'lucide-react'
+import DeployPanel from './DeployPanel'
 import FileExplorer from './FileExplorer'
 import SearchPanel from './SearchPanel'
 import SolidityCompiler from './SolidityCompiler'
-import DeployPanel from './DeployPanel'
 import DebuggerPanel from './DebuggerPanel'
 import AnalysisPanel from './AnalysisPanel'
 import SettingsPanel from './SettingsPanel'
