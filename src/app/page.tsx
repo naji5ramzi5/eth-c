@@ -21,9 +21,9 @@ export default function Home() {
 
       {/* Main body */}
       <div className="flex-1 flex overflow-hidden min-h-0">
-        {/* Desktop: Sidebar */}
+        {/* Desktop: Icon Sidebar + Panel */}
         <div className="hidden md:block flex-shrink-0">
-          {showLeftPanel && <Sidebar />}
+          <Sidebar />
         </div>
 
         {/* Mobile: show sidebar or editor */}

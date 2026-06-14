@@ -9,8 +9,6 @@ import {
   Bug,
   BarChart3,
   Settings,
-  ChevronDown,
-  ChevronRight,
 } from 'lucide-react'
 import FileExplorer from './FileExplorer'
 import SearchPanel from './SearchPanel'
@@ -43,45 +41,66 @@ function SectionContent({ section }: { section: SidebarSection }) {
 }
 
 export default function Sidebar() {
-  const { expandedSections, toggleSection, showLeftPanel } = useIDEStore()
+  const { activePanel, setActivePanel, showLeftPanel } = useIDEStore()
 
   if (!showLeftPanel) return null
 
+  const handleToggle = (id: SidebarSection) => {
+    setActivePanel(activePanel === id ? null : id)
+  }
+
   return (
-    <aside className="w-full md:w-72 lg:w-80 bg-[#252525] border-r border-[#444] flex flex-col flex-shrink-0 overflow-hidden">
-      <div className="flex-1 overflow-y-auto custom-scrollbar">
+    <div className="flex h-full flex-shrink-0">
+      {/* Icon strip */}
+      <div className="w-12 bg-[#2D2D2D] border-r border-[#3C3C3C] flex flex-col items-center pt-1 gap-0.5 flex-shrink-0">
         {sidebarIcons.map((item) => {
           const Icon = item.icon
-          const isExpanded = expandedSections.includes(item.id)
+          const isActive = activePanel === item.id
           return (
-            <div key={item.id} className="border-b border-[#3C3C3C]/50">
-              <button
-                onClick={() => toggleSection(item.id)}
-                className="w-full flex items-center gap-2.5 px-3 py-2.5 text-left hover:bg-white/5 transition-colors group"
-              >
-                {isExpanded ? (
-                  <ChevronDown size={14} className="text-white/50 flex-shrink-0" />
-                ) : (
-                  <ChevronRight size={14} className="text-white/50 flex-shrink-0" />
-                )}
-                <Icon
-                  size={15}
-                  className={`flex-shrink-0 ${isExpanded ? 'text-[#007ACC]' : 'text-white/60 group-hover:text-white/80'}`}
-                />
-                <span className={`text-xs font-medium flex-1 ${isExpanded ? 'text-white' : 'text-[#ABB2BF] group-hover:text-white'}`}>
-                  {item.label}
-                </span>
-              </button>
-
-              {isExpanded && (
-                <div className="border-t border-[#3C3C3C]/30">
-                  <SectionContent section={item.id} />
-                </div>
-              )}
-            </div>
+            <button
+              key={item.id}
+              onClick={() => handleToggle(item.id)}
+              title={item.label}
+              className={`w-10 h-10 flex items-center justify-center rounded-lg transition-all duration-150 ${
+                isActive
+                  ? 'bg-[#007ACC]/20 text-[#007ACC]'
+                  : 'text-white/50 hover:text-white/80 hover:bg-white/5'
+              }`}
+            >
+              <Icon size={19} />
+            </button>
           )
         })}
       </div>
-    </aside>
+
+      {/* Expandable panel */}
+      {activePanel && (
+        <div className="w-72 lg:w-80 bg-[#252525] border-r border-[#3C3C3C] flex flex-col overflow-hidden">
+          {/* Panel header */}
+          <div className="flex items-center justify-between px-3 py-2.5 border-b border-[#3C3C3C]/60 flex-shrink-0">
+            <div className="flex items-center gap-2">
+              {(() => {
+                const item = sidebarIcons.find(i => i.id === activePanel)
+                if (!item) return null
+                const Icon = item.icon
+                return <Icon size={15} className="text-[#007ACC]" />
+              })()}
+              <span className="text-xs font-semibold text-white">{sidebarIcons.find(i => i.id === activePanel)?.label}</span>
+            </div>
+            <button
+              onClick={() => setActivePanel(null)}
+              className="text-white/40 hover:text-white text-lg leading-none transition-colors"
+            >
+              &times;
+            </button>
+          </div>
+
+          {/* Panel content */}
+          <div className="flex-1 overflow-y-auto custom-scrollbar">
+            <SectionContent section={activePanel} />
+          </div>
+        </div>
+      )}
+    </div>
   )
 }

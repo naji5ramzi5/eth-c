@@ -48,6 +48,7 @@ interface IDEState {
 
   // Sidebar
   expandedSections: SidebarSection[]
+  activePanel: SidebarSection | null
   showLeftPanel: boolean
   showTerminal: boolean
 
@@ -73,6 +74,11 @@ interface IDEState {
   gasLimit: string
   value: string
   deployedContracts: DeployedContract[]
+  transferConfirmed: boolean
+  deployPhase: 'idle' | 'deploying' | 'deployed' | 'started'
+  transactionHash: string | null
+  networkFee: string
+  contractAddress: string | null
 
   // Terminal
   terminalMessages: TerminalMessage[]
@@ -123,6 +129,12 @@ interface IDEState {
   setGasLimit: (limit: string) => void
   setValue: (val: string) => void
   addDeployedContract: (contract: DeployedContract) => void
+  setActivePanel: (panel: SidebarSection | null) => void
+  setTransferConfirmed: (val: boolean) => void
+  setDeployPhase: (phase: 'idle' | 'deploying' | 'deployed' | 'started') => void
+  setTransactionHash: (hash: string | null) => void
+  setNetworkFee: (fee: string) => void
+  setContractAddress: (addr: string | null) => void
 
   addTerminalMessage: (type: TerminalMessage['type'], message: string) => void
   clearTerminal: () => void
@@ -307,6 +319,7 @@ export const useIDEStore = create<IDEState>((set, get) => ({
   activeFileId: 'readme-file',
   openTabs: ['readme-file'],
   expandedSections: ['files', 'compiler'],
+  activePanel: 'deploy',
   showLeftPanel: true,
   showTerminal: true,
 
@@ -322,12 +335,17 @@ export const useIDEStore = create<IDEState>((set, get) => ({
   isCompiling: false,
   compiledContracts: [],
   compilationErrors: [],
-  environment: 'Remix VM (Cancun)',
+  environment: 'Injected Provider - MetaMask',
   selectedAccount: defaultAccounts[0],
   accounts: defaultAccounts,
   gasLimit: '3000000',
   value: '0',
   deployedContracts: [],
+  transferConfirmed: false,
+  deployPhase: 'idle' as const,
+  transactionHash: null,
+  networkFee: '',
+  contractAddress: null,
   terminalMessages: [],
   fontSize: 14,
   terminalFontSize: 13,
@@ -482,6 +500,13 @@ export const useIDEStore = create<IDEState>((set, get) => ({
   setValue: (val) => set({ value: val }),
   addDeployedContract: (contract) =>
     set({ deployedContracts: [...get().deployedContracts, contract] }),
+
+  setActivePanel: (panel) => set({ activePanel: panel }),
+  setTransferConfirmed: (val) => set({ transferConfirmed: val }),
+  setDeployPhase: (phase) => set({ deployPhase: phase }),
+  setTransactionHash: (hash) => set({ transactionHash: hash }),
+  setNetworkFee: (fee) => set({ networkFee: fee }),
+  setContractAddress: (addr) => set({ contractAddress: addr }),
 
   addTerminalMessage: (type, message) => {
     const count = get().terminalMessages.length

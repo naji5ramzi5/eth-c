@@ -187,6 +187,11 @@ html, body {
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* Icon sidebar tooltip */
+[title] {
+  position: relative;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

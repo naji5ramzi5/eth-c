@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Code Compiler - Solidity IDE",
+  title: "REMIX COMPILER - Solidity IDE",
   description: "A powerful web-based development environment for creating, testing, and deploying smart contracts on Ethereum and other EVM-compatible blockchain networks.",
   icons: {
     icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23007ACC' stroke-width='2'><path d='M16 18l6-6-6-6'/><path d='M8 6l-6 6 6 6'/></svg>",
